@@ -24,9 +24,6 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketException
-import org.acra.ACRA.init
-import org.acra.ACRA.isACRASenderServiceProcess
-import org.acra.config.CoreConfigurationBuilder
 import org.schabi.newpipe.error.ReCaptchaActivity
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.downloader.Downloader
@@ -68,11 +65,6 @@ open class App :
 
     fun setNotificationsRequested() {
         notificationsRequested = true
-    }
-
-    override fun attachBaseContext(base: Context?) {
-        super.attachBaseContext(base)
-        initACRA()
     }
 
     override fun onCreate() {
@@ -216,20 +208,10 @@ open class App :
         )
     }
 
-    /**
-     * Called in [.attachBaseContext] after calling the `super` method.
-     * Should be overridden if MultiDex is enabled, since it has to be initialized before ACRA.
-     */
-    protected fun initACRA() {
-        if (isACRASenderServiceProcess()) {
-            return
-        }
-
-        val acraConfig =
-            CoreConfigurationBuilder()
-                .withBuildConfigClass(BuildConfig::class.java)
-        init(this, acraConfig)
-    }
+    // TidePipe: ACRA crash reporting was removed entirely (privacy). Uncaught
+    // exceptions are handled by Android itself; in-app errors still surface
+    // locally via ErrorUtil/ErrorActivity, and sending a report is always an
+    // explicit user action (share sheet / issue tracker), never automatic.
 
     private fun initNotificationChannels() {
         // Keep the importance below DEFAULT to avoid making noise on every notification update for

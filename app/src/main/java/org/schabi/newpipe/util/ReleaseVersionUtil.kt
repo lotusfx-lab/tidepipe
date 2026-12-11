@@ -1,37 +1,19 @@
 package org.schabi.newpipe.util
 
-import android.content.pm.PackageManager
-import androidx.core.content.pm.PackageInfoCompat
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import org.schabi.newpipe.App
-import org.schabi.newpipe.error.ErrorInfo
-import org.schabi.newpipe.error.ErrorUtil.Companion.createNotification
-import org.schabi.newpipe.error.UserAction
 
 object ReleaseVersionUtil {
-    // Public key of the certificate that is used in NewPipe release versions
-    private const val RELEASE_CERT_PUBLIC_KEY_SHA256 =
-        "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab"
-
-    @OptIn(ExperimentalStdlibApi::class)
-    val isReleaseApk by lazy {
-        @Suppress("NewApi")
-        val certificates = mapOf(
-            RELEASE_CERT_PUBLIC_KEY_SHA256.hexToByteArray() to PackageManager.CERT_INPUT_SHA256
-        )
-        val app = App.instance
-        try {
-            PackageInfoCompat.hasSignatures(app.packageManager, app.packageName, certificates, false)
-        } catch (e: PackageManager.NameNotFoundException) {
-            createNotification(
-                app,
-                ErrorInfo(e, UserAction.CHECK_FOR_NEW_APP_VERSION, "Could not find package info")
-            )
-            false
-        }
-    }
+    // TidePipe privacy: automatic update checks are disabled by design.
+    // TidePipe never contacts an update server (no periodic "phone home" to
+    // discover new versions). Updates are installed manually from the channel
+    // the user obtained TidePipe from (GitHub Releases / F-Droid / the user's
+    // own build). Keeping this `false` also hides the upstream update
+    // settings screens, which point at TeamNewPipe's signed-release channel.
+    // The expiry helpers below are retained because NewVersionWorker and its
+    // unit tests still reference them; they are unreachable in TidePipe.
+    val isReleaseApk: Boolean = false
 
     fun isLastUpdateCheckExpired(expiry: Long): Boolean {
         return Instant.ofEpochSecond(expiry) < Instant.now()

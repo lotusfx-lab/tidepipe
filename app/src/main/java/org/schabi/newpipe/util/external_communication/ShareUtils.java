@@ -61,8 +61,8 @@ public final class ShareUtils {
                 Uri.parse("market://details?id=" + packageId))
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (!tryOpenIntentInApp(context, marketSchemeIntent)) {
-            // Fall back to Google Play Store Web URL (F-Droid can handle it)
-            openUrlInApp(context, "https://play.google.com/store/apps/details?id=" + packageId);
+            // TidePipe: fall back to the F-Droid web page instead of Google Play.
+            openUrlInApp(context, "https://f-droid.org/packages/" + packageId + "/");
         }
     }
 
