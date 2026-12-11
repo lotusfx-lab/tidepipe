@@ -41,6 +41,11 @@ import org.schabi.newpipe.util.ExtractorHelper
 
 class HistoryRecordManager(context: Context) {
 
+    private companion object {
+        // Keep IN (...) lists comfortably below SQLite's bound-variable limit.
+        const val BATCH_QUERY_CHUNK_SIZE = 500
+    }
+
     private val database = NewPipeDatabase.getInstance(context)
     private val streamTable = database.streamDAO()
     private val streamHistoryTable = database.streamHistoryDAO()
@@ -240,31 +245,34 @@ class HistoryRecordManager(context: Context) {
 
     fun loadStreamState(info: InfoItem): Maybe<StreamStateEntity> {
         return Maybe.fromCallable {
-            streamTable.getStream(info.serviceId.toLong(), info.url)
+            // TidePipe perf: one JOIN query instead of stream lookup + state lookup.
+            streamStateTable.getStateForServiceUrl(info.serviceId, info.url)
                 .blockingFirst()
                 .firstOrNull()
-                ?.let { entity ->
-                    streamStateTable.getState(entity.uid)
-                        .blockingFirst()
-                        .firstOrNull()
-                }
         }.subscribeOn(Schedulers.io())
     }
 
     fun loadLocalStreamStateBatch(items: List<LocalItem>): Single<List<StreamStateEntity?>> {
         return Single.fromCallable {
-            items.map { item ->
-                val streamId = when (item) {
+            // TidePipe perf: resolve all stream ids first, then fetch their
+            // states with chunked IN (...) queries (one query per chunk
+            // instead of one query per item).
+            val streamIds = items.map { item ->
+                when (item) {
                     is StreamStatisticsEntry -> item.streamId
                     is PlaylistStreamEntity -> item.streamUid
                     is PlaylistStreamEntry -> item.streamId
-                    else -> return@map null
+                    else -> null
                 }
-
-                streamStateTable.getState(streamId)
-                    .blockingFirst()
-                    .firstOrNull()
             }
+            val statesById = HashMap<Long, StreamStateEntity>()
+            streamIds.filterNotNull().distinct().chunked(BATCH_QUERY_CHUNK_SIZE)
+                .forEach { chunk ->
+                    streamStateTable.getStatesByIds(chunk)
+                        .blockingFirst()
+                        .forEach { state -> statesById[state.streamUid] = state }
+                }
+            streamIds.map { streamId -> streamId?.let { statesById[it] } }
         }.subscribeOn(Schedulers.io())
     }
 

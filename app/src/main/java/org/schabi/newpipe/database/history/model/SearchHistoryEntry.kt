@@ -15,7 +15,12 @@ import java.time.OffsetDateTime
 
 @Entity(
     tableName = SearchHistoryEntry.TABLE_NAME,
-    indices = [Index(value = [SearchHistoryEntry.SEARCH])]
+    indices = [
+        Index(value = [SearchHistoryEntry.SEARCH]),
+        // TidePipe perf: covers listByService (WHERE service_id = ?) and
+        // ORDER BY creation_date DESC queries in SearchHistoryDAO.
+        Index(value = [SearchHistoryEntry.SERVICE_ID, SearchHistoryEntry.CREATION_DATE])
+    ]
 )
 data class SearchHistoryEntry @JvmOverloads constructor(
     @ColumnInfo(name = CREATION_DATE)

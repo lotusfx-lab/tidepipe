@@ -37,6 +37,11 @@ abstract class FeedDAO {
      * @param uploadDateBefore get only streams uploaded before this date (useful to filter out
      *                         future streams); use null to not filter by upload date
      * @return the feed streams filtered according to the conditions provided in the parameters
+     *
+     * TidePipe perf: existence of a history row is tested with NOT EXISTS
+     * instead of a LEFT JOIN on stream_history, whose composite PK
+     * (stream_id, access_date) multiplied rows (one output row per past
+     * watch) and let the LIMIT 500 truncate arbitrarily.
      * @see StreamStateEntity.isFinished()
      * @see StreamStateEntity.PLAYBACK_FINISHED_END_MILLISECONDS
      * @see StreamStateEntity.PLAYBACK_SAVE_THRESHOLD_START_MILLISECONDS
@@ -48,10 +53,7 @@ abstract class FeedDAO {
 
         LEFT JOIN stream_state sst
         ON s.uid = sst.stream_id
-        
-        LEFT JOIN stream_history sh
-        ON s.uid = sh.stream_id
-        
+
         INNER JOIN feed f
         ON s.uid = f.stream_id
 
@@ -67,7 +69,7 @@ abstract class FeedDAO {
         )
         AND (
             :includePlayed
-            OR sh.stream_id IS NULL
+            OR NOT EXISTS (SELECT 1 FROM stream_history sh WHERE sh.stream_id = s.uid)
             OR sst.stream_id IS NULL
             OR sst.progress_time < s.duration * 1000 - ${StreamStateEntity.PLAYBACK_FINISHED_END_MILLISECONDS}
             OR sst.progress_time < s.duration * 1000 * 3 / 4
@@ -76,7 +78,7 @@ abstract class FeedDAO {
         )
         AND (
             :includePartiallyPlayed
-            OR sh.stream_id IS NULL
+            OR NOT EXISTS (SELECT 1 FROM stream_history sh WHERE sh.stream_id = s.uid)
             OR sst.stream_id IS NULL
             OR (sst.progress_time <= ${StreamStateEntity.PLAYBACK_SAVE_THRESHOLD_START_MILLISECONDS}
             AND sst.progress_time <= s.duration * 1000 / 4)

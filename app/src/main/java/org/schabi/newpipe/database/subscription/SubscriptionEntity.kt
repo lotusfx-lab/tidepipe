@@ -25,7 +25,9 @@ import org.schabi.newpipe.util.image.ImageStrategy
                 SubscriptionEntity.SUBSCRIPTION_URL
             ],
             unique = true
-        )
+        ),
+        // TidePipe perf: supports ORDER BY name queries in SubscriptionDAO.
+        Index(value = [SubscriptionEntity.SUBSCRIPTION_NAME])
     ]
 )
 data class SubscriptionEntity(

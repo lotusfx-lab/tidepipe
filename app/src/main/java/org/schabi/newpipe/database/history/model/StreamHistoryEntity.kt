@@ -10,7 +10,6 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.ForeignKey.Companion.CASCADE
-import androidx.room3.Index
 import java.time.OffsetDateTime
 import org.schabi.newpipe.database.history.model.StreamHistoryEntity.Companion.JOIN_STREAM_ID
 import org.schabi.newpipe.database.history.model.StreamHistoryEntity.Companion.STREAM_ACCESS_DATE
@@ -26,7 +25,8 @@ import org.schabi.newpipe.database.stream.model.StreamEntity.Companion.STREAM_ID
 @Entity(
     tableName = STREAM_HISTORY_TABLE,
     primaryKeys = [JOIN_STREAM_ID, STREAM_ACCESS_DATE],
-    indices = [Index(value = [JOIN_STREAM_ID])],
+    // TidePipe perf: the former single-column index on stream_id duplicated
+    // the PK prefix (stream_id, access_date) and was dropped in DB v10.
     foreignKeys = [
         ForeignKey(
             entity = StreamEntity::class,

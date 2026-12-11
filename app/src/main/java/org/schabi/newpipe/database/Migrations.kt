@@ -30,6 +30,7 @@ object Migrations {
     const val DB_VER_7 = 7
     const val DB_VER_8 = 8
     const val DB_VER_9 = 9
+    const val DB_VER_10 = 10
 
     private val TAG = Migrations::class.java.getName()
     private val isDebug = MainActivity.DEBUG
@@ -340,5 +341,20 @@ object Migrations {
             "CREATE UNIQUE INDEX `index_remote_playlists_service_id_url` " +
                 "ON `remote_playlists` (`service_id`, `url`)"
         )
+    }
+
+    // TidePipe perf (DB v10): add indices for hot WHERE/ORDER BY columns and
+    // drop the redundant stream_history(stream_id) index that duplicated the
+    // (stream_id, access_date) primary key prefix.
+    val MIGRATION_9_10 = Migration(DB_VER_9, DB_VER_10) { connection ->
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_search_history_service_id_creation_date` " +
+                "ON `search_history` (`service_id`, `creation_date`)"
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_subscriptions_name` " +
+                "ON `subscriptions` (`name`)"
+        )
+        connection.execSQL("DROP INDEX IF EXISTS `index_stream_history_stream_id`")
     }
 }

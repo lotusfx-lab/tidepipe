@@ -76,19 +76,24 @@ interface PlaylistStreamDAO : BasicDAO<PlaylistStreamEntity> {
     // corresponding value in any rows of the join table. So, if you group by the **playlist_id**,
     // only playlists that contain videos are grouped and displayed. Look at #9642 #13055
 
+    // TidePipe perf: thumbnail_url is fetched with a JOIN instead of a
+    // correlated scalar subquery executed once per playlist row.
     @Transaction
     @Query(
         """
-        SELECT uid, name, is_thumbnail_permanent, thumbnail_stream_id, display_index,
-        (SELECT thumbnail_url FROM streams WHERE streams.uid = thumbnail_stream_id) AS thumbnail_url,
+        SELECT p.uid, p.name, p.is_thumbnail_permanent, p.thumbnail_stream_id,
+        p.display_index, t.thumbnail_url AS thumbnail_url,
 
-        COALESCE(COUNT(playlist_id), 0) AS streamCount FROM playlists
+        COALESCE(COUNT(ps.playlist_id), 0) AS streamCount FROM playlists p
 
-        LEFT JOIN playlist_stream_join
-        ON playlists.uid = playlist_id
+        LEFT JOIN playlist_stream_join ps
+        ON p.uid = ps.playlist_id
 
-        GROUP BY uid
-        ORDER BY display_index
+        LEFT JOIN streams t
+        ON t.uid = p.thumbnail_stream_id
+
+        GROUP BY p.uid
+        ORDER BY p.display_index
         """
     )
     fun getPlaylistMetadata(): Flowable<MutableList<PlaylistMetadataEntry>>
@@ -116,23 +121,29 @@ interface PlaylistStreamDAO : BasicDAO<PlaylistStreamEntity> {
     // corresponding value in any rows of the join table. So, if you group by the **playlist_id**,
     // only playlists that contain videos are grouped and displayed. Look at #9642 #13055
 
+    // TidePipe perf: same JOIN rewrite as getPlaylistMetadata above; the
+    // containment count joins playlist items (s) while the thumbnail joins
+    // the playlist's thumbnail stream (t).
     @Transaction
     @Query(
         """
-        SELECT playlists.uid, name, is_thumbnail_permanent, thumbnail_stream_id, display_index,
-        (SELECT thumbnail_url FROM streams WHERE streams.uid = thumbnail_stream_id) AS thumbnail_url,
+        SELECT p.uid, p.name, p.is_thumbnail_permanent, p.thumbnail_stream_id,
+        p.display_index, t.thumbnail_url AS thumbnail_url,
 
-        COALESCE(COUNT(playlist_id), 0) AS streamCount,
-        COALESCE(SUM(url = :streamUrl), 0) AS timesStreamIsContained FROM playlists
+        COALESCE(COUNT(ps.playlist_id), 0) AS streamCount,
+        COALESCE(SUM(s.url = :streamUrl), 0) AS timesStreamIsContained FROM playlists p
 
-        LEFT JOIN playlist_stream_join
-        ON playlists.uid = playlist_id
+        LEFT JOIN playlist_stream_join ps
+        ON p.uid = ps.playlist_id
 
-        LEFT JOIN streams
-        ON streams.uid = stream_id AND :streamUrl = :streamUrl
+        LEFT JOIN streams s
+        ON s.uid = ps.stream_id
 
-        GROUP BY playlists.uid
-        ORDER BY display_index, name
+        LEFT JOIN streams t
+        ON t.uid = p.thumbnail_stream_id
+
+        GROUP BY p.uid
+        ORDER BY p.display_index, p.name
         """
     )
     fun getPlaylistDuplicatesMetadata(streamUrl: String): Flowable<MutableList<PlaylistDuplicatesEntry>>

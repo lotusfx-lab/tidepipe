@@ -34,6 +34,22 @@ interface StreamStateDAO : BasicDAO<StreamStateEntity> {
     @Query("SELECT * FROM " + StreamStateEntity.STREAM_STATE_TABLE + " WHERE " + StreamStateEntity.JOIN_STREAM_ID + " = :streamId")
     fun getState(streamId: Long): Flowable<MutableList<StreamStateEntity>>
 
+    // TidePipe perf: batch-fetch states for many streams in a single query
+    // instead of one query per stream (was an N+1 in
+    // HistoryRecordManager.loadLocalStreamStateBatch).
+    @Query("SELECT * FROM " + StreamStateEntity.STREAM_STATE_TABLE + " WHERE " + StreamStateEntity.JOIN_STREAM_ID + " IN (:streamIds)")
+    fun getStatesByIds(streamIds: List<Long>): Flowable<List<StreamStateEntity>>
+
+    // TidePipe perf: resolve a state straight from (serviceId, url) with one
+    // JOIN instead of loading the stream row first and then its state
+    // (was two sequential blocking queries in the item-bind path).
+    @Query(
+        "SELECT ss.* FROM " + StreamStateEntity.STREAM_STATE_TABLE + " ss" +
+            " INNER JOIN streams s ON s.uid = ss." + StreamStateEntity.JOIN_STREAM_ID +
+            " WHERE s.service_id = :serviceId AND s.url = :url"
+    )
+    fun getStateForServiceUrl(serviceId: Int, url: String): Flowable<List<StreamStateEntity>>
+
     @Query("DELETE FROM " + StreamStateEntity.STREAM_STATE_TABLE + " WHERE " + StreamStateEntity.JOIN_STREAM_ID + " = :streamId")
     fun deleteState(streamId: Long): Int
 

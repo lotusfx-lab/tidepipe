@@ -179,8 +179,11 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
         if (localItems.isEmpty()) {
             return;
         }
+        // TidePipe perf: only the removed range is invalidated instead of
+        // rebinding the whole adapter (notifyDataSetChanged).
+        final int removedCount = localItems.size();
         localItems.clear();
-        notifyDataSetChanged();
+        notifyItemRangeRemoved(hasHeader() ? 1 : 0, removedCount);
     }
 
     public void setItemViewMode(final ItemViewMode itemViewMode) {
@@ -193,9 +196,18 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     public void setHeaderSupplier(@Nullable final Supplier<View> headerSupplier) {
         final boolean changed = headerSupplier != this.headerSupplier;
+        final boolean hadHeader = this.headerSupplier != null;
+        final boolean hasHeader = headerSupplier != null;
         this.headerSupplier = headerSupplier;
         if (changed) {
-            notifyDataSetChanged();
+            // Header (if present) always sits at position 0.
+            if (!hadHeader && hasHeader) {
+                notifyItemInserted(0);
+            } else if (hadHeader && !hasHeader) {
+                notifyItemRemoved(0);
+            } else {
+                notifyItemChanged(0);
+            }
         }
     }
 
