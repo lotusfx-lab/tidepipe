@@ -231,6 +231,9 @@ class TideAiActivity : AppCompatActivity() {
 
         private const val MAX_CONTEXT_CHARS = 8_000
 
+        // @JvmStatic so Java callers (settings fragment, VideoDetailFragment)
+        // can call TideAiActivity.open(...) directly.
+        @JvmStatic
         fun open(context: Context, title: String?, description: String?, url: String?) {
             context.startActivity(
                 Intent(context, TideAiActivity::class.java).apply {
