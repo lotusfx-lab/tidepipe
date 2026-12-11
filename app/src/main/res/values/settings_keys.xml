@@ -526,6 +526,15 @@
     <string name="update_pref_screen_key">update_pref_screen_key</string>
     <string name="update_expiry_key">update_expiry_key</string>
 
+    <!-- TidePipe AI (all off by default) -->
+    <string name="tide_ai_enabled_key">tide_ai_enabled_key</string>
+    <string name="tide_ai_local_enabled_key">tide_ai_local_enabled_key</string>
+    <string name="tide_ai_remote_enabled_key">tide_ai_remote_enabled_key</string>
+    <string name="tide_ai_remote_base_url_key">tide_ai_remote_base_url_key</string>
+    <string name="tide_ai_remote_model_key">tide_ai_remote_model_key</string>
+    <string name="tide_ai_remote_api_key_key">tide_ai_remote_api_key_key</string>
+    <string name="tide_ai_open_assistant_key">tide_ai_open_assistant_key</string>
+
     <!-- Localizations   -->
     <string name="default_localization_key">system</string>
     <!-- alternatively, load these from some local android data store -->

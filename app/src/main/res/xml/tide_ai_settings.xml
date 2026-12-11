@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/tide_ai_settings_title">
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="@string/tide_ai_enabled_key"
+        android:summary="@string/tide_ai_master_summary"
+        android:title="@string/tide_ai_master_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="@string/tide_ai_local_enabled_key"
+        android:summary="@string/tide_ai_local_summary"
+        android:title="@string/tide_ai_local_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="@string/tide_ai_remote_enabled_key"
+        android:summary="@string/tide_ai_remote_summary"
+        android:title="@string/tide_ai_remote_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:defaultValue=""
+        android:key="@string/tide_ai_remote_base_url_key"
+        android:summary="@string/tide_ai_remote_base_url_summary"
+        android:title="@string/tide_ai_remote_base_url_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false"
+        app:useSimpleSummaryProvider="true" />
+
+    <EditTextPreference
+        android:defaultValue=""
+        android:key="@string/tide_ai_remote_model_key"
+        android:summary="@string/tide_ai_remote_model_summary"
+        android:title="@string/tide_ai_remote_model_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false"
+        app:useSimpleSummaryProvider="true" />
+
+    <EditTextPreference
+        android:defaultValue=""
+        android:key="@string/tide_ai_remote_api_key_key"
+        android:summary="@string/tide_ai_remote_api_key_summary"
+        android:title="@string/tide_ai_remote_api_key_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false"
+        app:useSimpleSummaryProvider="true" />
+
+    <Preference
+        android:key="@string/tide_ai_open_assistant_key"
+        android:summary="@string/tide_ai_open_assistant_summary"
+        android:title="@string/tide_ai_open_assistant_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>

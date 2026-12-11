@@ -159,6 +159,7 @@
     <string name="settings_category_player_notification_title">Player notification</string>
     <string name="settings_category_player_notification_summary">Configure current playing stream notification</string>
     <string name="settings_category_backup_restore_title">Backup and restore</string>
+    <string name="settings_category_tide_ai_title">TidePipe AI</string>
     <string name="background_player_playing_toast">Playing in background</string>
     <string name="popup_playing_toast">Playing in popup mode</string>
     <string name="content">Content</string>
@@ -905,4 +906,37 @@
     <string name="api23_requirement_dialog_title">NewPipe is dropping support for Android 5</string>
     <string name="api23_requirement_dialog_message">Unfortunately NewPipe depends on a few libraries that dropped support for Android 5.0 and 5.1. The next NewPipe release will therefore only work on devices with Android 6 or higher, sadly. Read more in the blogpost.</string>
     <string name="api23_requirement_dialog_blogpost">Blogpost</string>
+
+    <!-- TidePipe AI: all features off by default; see docs/AI.md -->
+    <string name="tide_ai_settings_title">TidePipe AI</string>
+    <string name="tide_ai_master_title">Enable TidePipe AI</string>
+    <string name="tide_ai_master_summary">Master switch. Nothing TidePipe AI related runs while this is off.</string>
+    <string name="tide_ai_local_title">On-device tools (offline)</string>
+    <string name="tide_ai_local_summary">Extractive summary and keyword extraction that run entirely on this device. No network access, ever.</string>
+    <string name="tide_ai_remote_title">Remote AI (opt-in)</string>
+    <string name="tide_ai_remote_summary">Send your prompt to an OpenAI-compatible endpoint YOU configure below. The endpoint receives your prompt and the video title/description. Off by default.</string>
+    <string name="tide_ai_remote_base_url_title">Remote base URL</string>
+    <string name="tide_ai_remote_base_url_summary">Example: https://api.openai.com/v1 or your own server. HTTPS required (HTTP only for localhost).</string>
+    <string name="tide_ai_remote_model_title">Remote model</string>
+    <string name="tide_ai_remote_model_summary">Model name accepted by your endpoint, e.g. gpt-4o-mini or llama3.1.</string>
+    <string name="tide_ai_remote_api_key_title">Remote API key</string>
+    <string name="tide_ai_remote_api_key_summary">Optional. Stored in the app\'s private preferences on this device only; sent only to your endpoint.</string>
+    <string name="tide_ai_open_assistant_title">Open TidePipe AI assistant</string>
+    <string name="tide_ai_open_assistant_summary">Summarize or ask about a video, or paste any text.</string>
+    <string name="tide_ai_button_title">AI</string>
+    <string name="tide_ai_input_hint">Question for remote AI, or text to summarize locally…</string>
+    <string name="tide_ai_summarize_local">Summarize (on-device)</string>
+    <string name="tide_ai_keywords_local">Keywords (on-device)</string>
+    <string name="tide_ai_ask_remote">Ask remote AI</string>
+    <string name="tide_ai_disabled_message">TidePipe AI is disabled. Enable it in Settings → TidePipe AI. Everything is off by default.</string>
+    <string name="tide_ai_nothing_enabled_message">Enable the on-device tools and/or configure remote AI in Settings → TidePipe AI.</string>
+    <string name="tide_ai_remote_ready_message">Remote AI is configured (model: %1$s). On-device tools: see Settings.</string>
+    <string name="tide_ai_local_ready_message">On-device tools are enabled. They never use the network.</string>
+    <string name="tide_ai_local_not_enabled_message">On-device tools are not enabled. Turn them on in Settings → TidePipe AI.</string>
+    <string name="tide_ai_remote_not_configured_message">Remote AI is not configured. Enable it and set base URL + model in Settings → TidePipe AI.</string>
+    <string name="tide_ai_empty_text_message">No text to work on. Open this screen from a video page or paste text above.</string>
+    <string name="tide_ai_no_result_message">No result.</string>
+    <string name="tide_ai_running_message">Working…</string>
+    <string name="tide_ai_default_prompt">Summarize this video in a few bullet points and note the main topics.</string>
+    <string name="tide_ai_remote_failed_message">Remote AI request failed: %1$s</string>
 </resources>

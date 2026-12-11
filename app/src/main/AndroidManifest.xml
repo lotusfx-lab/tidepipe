@@ -97,6 +97,11 @@
             android:exported="false"
             android:label="@string/title_activity_about" />
 
+        <activity
+            android:name=".tideai.TideAiActivity"
+            android:exported="false"
+            android:label="@string/tide_ai_settings_title" />
+
         <service
             android:name=".local.feed.service.FeedLoadService"
             android:foregroundServiceType="dataSync" />

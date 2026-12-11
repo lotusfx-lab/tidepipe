@@ -117,6 +117,7 @@ import org.schabi.newpipe.util.PlayButtonHelper;
 import org.schabi.newpipe.util.StreamTypeUtil;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
+import org.schabi.newpipe.tideai.TideAiActivity;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
 
@@ -512,6 +513,11 @@ public final class VideoDetailFragment
         binding.detailControlsShare.setOnClickListener(makeOnClickListener(info ->
                 ShareUtils.shareText(requireContext(), info.getName(), info.getUrl(),
                         info.getThumbnails())));
+        // TidePipe AI: opens the assistant with this video's title/description
+        // as context. All AI features stay off until enabled in settings.
+        binding.detailControlsTideAi.setOnClickListener(makeOnClickListener(info ->
+                TideAiActivity.open(requireContext(), info.getName(),
+                        info.getDescription(), info.getUrl())));
         binding.detailControlsOpenInBrowser.setOnClickListener(makeOnClickListener(info ->
                 ShareUtils.openUrlInBrowser(requireContext(), info.getUrl())));
         binding.detailControlsPlayWithKodi.setOnClickListener(makeOnClickListener(info ->
