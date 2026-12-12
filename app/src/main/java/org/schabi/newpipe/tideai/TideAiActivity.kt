@@ -65,11 +65,13 @@ class TideAiActivity : AppCompatActivity() {
         }
 
         if (contextTitle.isNotBlank()) {
-            root.addView(TextView(this).apply {
-                text = contextTitle
-                textSize = 18f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            })
+            root.addView(
+                TextView(this).apply {
+                    text = contextTitle
+                    textSize = 18f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+            )
         }
 
         statusView = TextView(this).apply {
@@ -106,11 +108,14 @@ class TideAiActivity : AppCompatActivity() {
             movementMethod = ScrollingMovementMethod.getInstance()
             setPadding(0, padding, 0, padding)
         }
-        root.addView(outputView, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            0,
-            1f
-        ))
+        root.addView(
+            outputView,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        )
 
         setContentView(ScrollView(this).apply { addView(root) })
         refreshAvailability()
@@ -121,11 +126,10 @@ class TideAiActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun actionButton(labelRes: Int, onClick: () -> Unit): Button =
-        Button(this).apply {
-            text = getString(labelRes)
-            setOnClickListener { onClick() }
-        }
+    private fun actionButton(labelRes: Int, onClick: () -> Unit): Button = Button(this).apply {
+        text = getString(labelRes)
+        setOnClickListener { onClick() }
+    }
 
     private fun refreshAvailability() {
         val localEnabled = TideAiSettings.isLocalEnabled(this)
@@ -136,18 +140,20 @@ class TideAiActivity : AppCompatActivity() {
         statusView.text = when {
             !TideAiSettings.isEnabled(this) ->
                 getString(R.string.tide_ai_disabled_message)
+
             !localEnabled && !remoteConfigured ->
                 getString(R.string.tide_ai_nothing_enabled_message)
+
             remoteConfigured ->
                 getString(R.string.tide_ai_remote_ready_message, TideAiSettings.remoteModel(this))
+
             else ->
                 getString(R.string.tide_ai_local_ready_message)
         }
     }
 
     /** Text the local tools operate on: video description, else the input field. */
-    private fun sourceText(): String =
-        contextDescription.ifBlank { inputView.text.toString() }
+    private fun sourceText(): String = contextDescription.ifBlank { inputView.text.toString() }
 
     private fun runLocal(transform: (String) -> String) {
         if (!TideAiSettings.isLocalEnabled(this)) {
@@ -221,8 +227,7 @@ class TideAiActivity : AppCompatActivity() {
         }
     }
 
-    private fun toast(messageRes: Int) =
-        Toast.makeText(this, messageRes, Toast.LENGTH_LONG).show()
+    private fun toast(messageRes: Int) = Toast.makeText(this, messageRes, Toast.LENGTH_LONG).show()
 
     companion object {
         const val EXTRA_TITLE = "org.schabi.newpipe.tideai.TITLE"

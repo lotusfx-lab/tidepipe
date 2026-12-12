@@ -35,8 +35,7 @@ object LocalSummarizer {
     private val sentenceSplitRegex = Regex("""(?<=[.!?])\s+""")
 
     /** Cleans text for analysis: strips URLs and collapses whitespace. */
-    fun clean(text: String): String =
-        urlRegex.replace(text, " ").replace(Regex("""\s+"""), " ").trim()
+    fun clean(text: String): String = urlRegex.replace(text, " ").replace(Regex("""\s+"""), " ").trim()
 
     /**
      * Extractive summary: returns up to [maxSentences] sentences from [text]
@@ -71,18 +70,18 @@ object LocalSummarizer {
     }
 
     /** Most frequent content words of [text], lower-cased, best first. */
-    fun keywords(text: String, maxKeywords: Int = 12): List<String> =
-        wordFrequencies(clean(text))
-            .entries
-            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }
-                .thenBy { it.key })
-            .take(maxKeywords)
-            .map { it.key }
+    fun keywords(text: String, maxKeywords: Int = 12): List<String> = wordFrequencies(clean(text))
+        .entries
+        .sortedWith(
+            compareByDescending<Map.Entry<String, Int>> { it.value }
+                .thenBy { it.key }
+        )
+        .take(maxKeywords)
+        .map { it.key }
 
-    private fun wordFrequencies(text: String): Map<String, Int> =
-        wordRegex.findAll(text.lowercase())
-            .map { it.value.trim('\'', '-') }
-            .filter { it.length >= 4 && it !in stopwords }
-            .groupingBy { it }
-            .eachCount()
+    private fun wordFrequencies(text: String): Map<String, Int> = wordRegex.findAll(text.lowercase())
+        .map { it.value.trim('\'', '-') }
+        .filter { it.length >= 4 && it !in stopwords }
+        .groupingBy { it }
+        .eachCount()
 }
