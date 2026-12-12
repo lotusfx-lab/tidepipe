@@ -9,8 +9,11 @@ const val NEWPIPE_VERSION_SDK_MIN = 23
 const val NEWPIPE_VERSION_SDK_TARGET = 35
 
 const val NEWPIPE_VERSION_CODE = 1017
-// TidePipe: upstream version (0.29.3) + TidePipe release suffix.
-const val NEWPIPE_VERSION_NAME = "0.29.3-tide.1"
+// NOTE(TidePipe): this constant must stay a plain MAJOR.MINOR.PATCH version:
+// desktopApp's Compose packaging validates 'Dmg'/'packageVersion' format
+// during configuration of ALL projects (even Android-only builds fail
+// otherwise). The TidePipe suffix is appended in app/build.gradle.kts only.
+const val NEWPIPE_VERSION_NAME = "0.29.3"
 
 const val NEWPIPE_APPLICATION_ID_OLD = "org.schabi.newpipe"
 const val NEWPIPE_APPLICATION_ID_NEW = "net.newpipe.app"

@@ -52,7 +52,9 @@ configure<ApplicationExtension> {
 
         versionCode = System.getProperty("versionCodeOverride")?.toInt() ?: NEWPIPE_VERSION_CODE
 
-        versionName = NEWPIPE_VERSION_NAME
+        // TidePipe: Android-only version suffix (must not leak into the
+        // shared NEWPIPE_VERSION_NAME constant; see ProjectConfig.kt note).
+        versionName = "$NEWPIPE_VERSION_NAME-tide.1"
         System.getProperty("versionNameSuffix")?.let { versionNameSuffix = it }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
